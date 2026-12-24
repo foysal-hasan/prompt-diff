@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt diff</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="diff.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <a class="home" href="/" aria-label="All products">◂</a><strong>Prompt diff</strong>
+  <nav aria-label="Main"><a href="#new">New comparison</a><a href="#list">Comparisons</a></nav>
+  <div class="who" id="who"></div>
+</header>
+<p id="message" role="status" aria-live="polite"></p>
+<main id="new-view" class="page wide" hidden>
+  <h1>What did a prompt change break?</h1>
+  <form id="new-form" class="stack">
+    <label>Name <input name="name" maxlength="200" placeholder="Friendlier support agent"></label>
+    <fieldset>
+      <legend>Compare</legend>
+      <label class="choice"><input type="radio" name="kind" value="generated" checked> <span>Run both prompts with the AI <small>Prompts and cases are sent to Anthropic. The model is the one set for this service. At most 200 calls.</small></span></label>
+      <label class="choice"><input type="radio" name="kind" value="recorded"> <span>Outputs I recorded <small>From any model. No AI is needed.</small></span></label>
+      <label class="choice"><input type="radio" name="kind" value="text"> <span>Only the prompt texts <small>Shows changed lines, lost rules and missing variables.</small></span></label>
+    </fieldset>
+    <div class="pair" id="prompts">
+      <label>Old prompt <textarea name="old_prompt" rows="10" maxlength="50000" spellcheck="false"></textarea></label>
+      <label>New prompt <textarea name="new_prompt" rows="10" maxlength="50000" spellcheck="false"></textarea></label>
+    </div>
+    <p class="soft">A line <code>=== user ===</code> splits the system and user parts. <code>{{name}}</code> is filled in from the case.</p>
+    <label>Cases, as JSON <textarea name="cases" rows="10" spellcheck="false" aria-describedby="cases-help"></textarea></label>
+    <details id="cases-help"><summary>How to write cases</summary>
+      <pre>{
+  "default_assertions": [{"type": "json_valid"}],
+  "cases": [
+    {"id": "late-parcel", "vars": {"ticket": "Where is my parcel?"},
+     "assertions": [{"type": "json_equals", "path": "category", "value": "delivery"}]}
+  ]
+}</pre>
+      <p>Assertions: <code>contains</code>, <code>not_contains</code>, <code>equals</code>, <code>one_of</code>, <code>regex</code>, <code>not_regex</code>, <code>min_words</code>, <code>max_words</code>, <code>json_valid</code>, <code>json_keys</code>, <code>json_equals</code>, and <code>judge</code>, where the AI decides whether the output meets the criterion in <code>value</code>.</p>
+    </details>
+    <div id="recorded">
+      <div class="pair">
+        <label>Outputs of the old prompt <textarea name="old_outputs" rows="7" spellcheck="false" placeholder='{"case": "late-parcel", "output": "..."}'></textarea></label>
+        <label>Outputs of the new prompt <textarea name="new_outputs" rows="7" spellcheck="false" placeholder='{"case": "late-parcel", "output": "..."}'></textarea></label>
+      </div>
+      <p class="soft">One JSON object per line. Repeat a case to add more samples.</p>
+      <label class="choice"><input type="checkbox" name="judge"> <span>Let the AI decide <code>judge</code> assertions <small>Sends those outputs to Anthropic.</small></span></label>
+    </div>
+    <label id="repeat">Samples per case and prompt <input name="repeat" type="number" min="1" max="20" value="1" required></label>
+    <div class="row"><button class="main">Compare</button><button id="example" type="button">Use an example</button></div>
+  </form>
+</main>
+<main id="list-view" class="page" hidden>
+  <h1>Comparisons</h1>
+  <div class="scroll"><table><thead><tr><th scope="col">Comparison</th><th scope="col">Result</th><th scope="col">Added</th></tr></thead><tbody id="comparisons"></tbody></table></div>
+  <div class="row"><button id="older" type="button" hidden>Show older</button></div>
+</main>
+<main id="one-view" class="page wide" hidden></main>
+</body>
+</html>
