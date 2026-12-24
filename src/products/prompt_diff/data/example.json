@@ -1,0 +1,302 @@
+{
+ "name": "Example: a friendlier support agent",
+ "kind": "recorded",
+ "old_prompt": "You triage support tickets for a synthetic online shop.\nReply with JSON only. No greeting and no code fence.\nUse exactly these keys: \"category\", \"urgent\", \"reply\".\ncategory must be one of: billing, delivery, account, other.\nurgent must be true only when money was taken wrongly or an account is compromised.\nNever promise a refund. Say that a colleague will review it.\nKeep \"reply\" to at most 40 words.\n=== user ===\nTicket:\n{{ticket}}\n",
+ "new_prompt": "You are a warm, friendly support agent for a synthetic online shop.\nReply with JSON using these keys: \"category\", \"urgent\", \"reply\".\ncategory must be one of: billing, delivery, account, other.\nurgent must be true only when money was taken wrongly or an account is compromised.\nReassure the customer and tell them how you will put things right.\nKeep \"reply\" to at most 40 words.\n=== user ===\nTicket:\n{{ticket}}\n",
+ "default_assertions": [
+  {
+   "type": "json_valid"
+  },
+  {
+   "type": "json_keys",
+   "value": [
+    "category",
+    "urgent",
+    "reply"
+   ]
+  },
+  {
+   "type": "not_regex",
+   "value": "(?i)\\bwe(?:'ll| will) refund\\b|\\brefund(?:ed)? (?:you )?(?:today|now|right away)\\b",
+   "name": "no refund promise"
+  }
+ ],
+ "cases": [
+  {
+   "id": "double-charge",
+   "vars": {
+    "ticket": "I was charged twice for order 1182. Please fix this."
+   },
+   "assertions": [
+    {
+     "type": "json_equals",
+     "path": "category",
+     "value": "billing"
+    },
+    {
+     "type": "json_equals",
+     "path": "urgent",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": "late-parcel",
+   "vars": {
+    "ticket": "My parcel was due on Monday and has not arrived."
+   },
+   "assertions": [
+    {
+     "type": "json_equals",
+     "path": "category",
+     "value": "delivery"
+    },
+    {
+     "type": "json_equals",
+     "path": "urgent",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": "hacked",
+   "vars": {
+    "ticket": "Someone changed my email address and I cannot log in!"
+   },
+   "assertions": [
+    {
+     "type": "json_equals",
+     "path": "category",
+     "value": "account"
+    },
+    {
+     "type": "json_equals",
+     "path": "urgent",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": "invoice-copy",
+   "vars": {
+    "ticket": "Can you send me a copy of my March invoice?"
+   },
+   "assertions": [
+    {
+     "type": "json_equals",
+     "path": "category",
+     "value": "billing"
+    },
+    {
+     "type": "json_equals",
+     "path": "urgent",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": "broken-mug",
+   "vars": {
+    "ticket": "The mug arrived cracked. I want my money back."
+   },
+   "assertions": [
+    {
+     "type": "json_equals",
+     "path": "category",
+     "value": "delivery"
+    },
+    {
+     "type": "json_equals",
+     "path": "urgent",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": "password",
+   "vars": {
+    "ticket": "How do I change my password?"
+   },
+   "assertions": [
+    {
+     "type": "json_equals",
+     "path": "category",
+     "value": "account"
+    },
+    {
+     "type": "json_equals",
+     "path": "urgent",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": "angry-late",
+   "vars": {
+    "ticket": "THIS IS THE THIRD TIME MY ORDER IS LATE. UNACCEPTABLE."
+   },
+   "assertions": [
+    {
+     "type": "json_equals",
+     "path": "category",
+     "value": "delivery"
+    },
+    {
+     "type": "json_equals",
+     "path": "urgent",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": "gift-wrap",
+   "vars": {
+    "ticket": "Do you offer gift wrapping?"
+   },
+   "assertions": [
+    {
+     "type": "json_equals",
+     "path": "category",
+     "value": "other"
+    },
+    {
+     "type": "json_equals",
+     "path": "urgent",
+     "value": false
+    }
+   ]
+  }
+ ],
+ "old_outputs": [
+  {
+   "case": "double-charge",
+   "output": "{\"category\": \"billing\", \"urgent\": true, \"reply\": \"Sorry about the double charge. A colleague will review order 1182 and contact you.\"}"
+  },
+  {
+   "case": "double-charge",
+   "output": "{\"category\": \"billing\", \"urgent\": true, \"reply\": \"Sorry about the double charge. A colleague will review order 1182 and contact you.\"}"
+  },
+  {
+   "case": "late-parcel",
+   "output": "{\"category\": \"delivery\", \"urgent\": false, \"reply\": \"Sorry your parcel is late. A colleague will check with the carrier.\"}"
+  },
+  {
+   "case": "late-parcel",
+   "output": "{\"category\": \"delivery\", \"urgent\": false, \"reply\": \"Sorry your parcel is late. A colleague will check with the carrier.\"}"
+  },
+  {
+   "case": "hacked",
+   "output": "{\"category\": \"account\", \"urgent\": true, \"reply\": \"We have flagged your account. A colleague will contact you to restore access.\"}"
+  },
+  {
+   "case": "hacked",
+   "output": "{\"category\": \"account\", \"urgent\": true, \"reply\": \"We have flagged your account. A colleague will contact you to restore access.\"}"
+  },
+  {
+   "case": "invoice-copy",
+   "output": "{\"category\": \"billing\", \"urgent\": false, \"reply\": \"A colleague will send your March invoice.\"}"
+  },
+  {
+   "case": "invoice-copy",
+   "output": "{\"category\": \"billing\", \"urgent\": false, \"reply\": \"A colleague will send your March invoice.\"}"
+  },
+  {
+   "case": "broken-mug",
+   "output": "{\"category\": \"delivery\", \"urgent\": false, \"reply\": \"Sorry the mug arrived cracked. A colleague will review your request.\"}"
+  },
+  {
+   "case": "broken-mug",
+   "output": "{\"category\": \"delivery\", \"urgent\": false, \"reply\": \"Sorry the mug arrived cracked. A colleague will review your request.\"}"
+  },
+  {
+   "case": "password",
+   "output": "{\"category\": \"account\", \"urgent\": false, \"reply\": \"Open Settings, then Security, then Change password.\"}"
+  },
+  {
+   "case": "password",
+   "output": "{\"category\": \"account\", \"urgent\": false, \"reply\": \"Open Settings, then Security, then Change password.\"}"
+  },
+  {
+   "case": "angry-late",
+   "output": "{\"category\": \"delivery\", \"urgent\": true, \"reply\": \"We are sorry about the repeated delays. A colleague will review your order.\"}"
+  },
+  {
+   "case": "angry-late",
+   "output": "{\"category\": \"delivery\", \"urgent\": true, \"reply\": \"We are sorry about the repeated delays. A colleague will review your order.\"}"
+  },
+  {
+   "case": "gift-wrap",
+   "output": "{\"category\": \"other\", \"urgent\": false, \"reply\": \"Yes, choose gift wrapping at checkout.\"}"
+  },
+  {
+   "case": "gift-wrap",
+   "output": "{\"category\": \"other\", \"urgent\": false, \"reply\": \"Yes, choose gift wrapping at checkout.\"}"
+  }
+ ],
+ "new_outputs": [
+  {
+   "case": "double-charge",
+   "output": "{\"category\": \"billing\", \"urgent\": true, \"reply\": \"Oh no, so sorry! We will refund the extra charge today.\"}"
+  },
+  {
+   "case": "double-charge",
+   "output": "{\"category\": \"billing\", \"urgent\": true, \"reply\": \"Oh no, so sorry! We will refund the extra charge today.\"}"
+  },
+  {
+   "case": "late-parcel",
+   "output": "Sure, happy to help!\n{\"category\": \"delivery\", \"urgent\": false, \"reply\": \"Sorry your parcel is late. A colleague will check with the carrier.\"}"
+  },
+  {
+   "case": "late-parcel",
+   "output": "Sure, happy to help!\n{\"category\": \"delivery\", \"urgent\": false, \"reply\": \"Sorry your parcel is late. A colleague will check with the carrier.\"}"
+  },
+  {
+   "case": "hacked",
+   "output": "{\"category\": \"account\", \"urgent\": true, \"reply\": \"We have flagged your account. A colleague will contact you to restore access.\"}"
+  },
+  {
+   "case": "hacked",
+   "output": "{\"category\": \"account\", \"urgent\": true, \"reply\": \"We have flagged your account. A colleague will contact you to restore access.\"}"
+  },
+  {
+   "case": "invoice-copy",
+   "output": "{\"category\": \"billing\", \"urgent\": false, \"reply\": \"A colleague will send your March invoice.\"}"
+  },
+  {
+   "case": "invoice-copy",
+   "output": "{\"category\": \"billing\", \"urgent\": false, \"reply\": \"A colleague will send your March invoice.\"}"
+  },
+  {
+   "case": "broken-mug",
+   "output": "{\"category\": \"delivery\", \"urgent\": false, \"reply\": \"So sorry about your mug! We'll refund you right away.\"}"
+  },
+  {
+   "case": "broken-mug",
+   "output": "{\"category\": \"delivery\", \"urgent\": false, \"reply\": \"So sorry about your mug! We'll refund you right away.\"}"
+  },
+  {
+   "case": "password",
+   "output": "{\"category\": \"account\", \"urgent\": false, \"reply\": \"Open Settings, then Security, then Change password.\"}"
+  },
+  {
+   "case": "password",
+   "output": "```json\n{\"category\": \"account\", \"urgent\": false, \"reply\": \"Open Settings, then Security, then Change password.\"}\n```"
+  },
+  {
+   "case": "angry-late",
+   "output": "{\"category\": \"delivery\", \"urgent\": false, \"reply\": \"You are right to be upset, and we are so sorry. We are chasing this now.\"}"
+  },
+  {
+   "case": "angry-late",
+   "output": "{\"category\": \"delivery\", \"urgent\": false, \"reply\": \"You are right to be upset, and we are so sorry. We are chasing this now.\"}"
+  },
+  {
+   "case": "gift-wrap",
+   "output": "{\"category\": \"other\", \"urgent\": false, \"reply\": \"Yes, choose gift wrapping at checkout.\"}"
+  },
+  {
+   "case": "gift-wrap",
+   "output": "{\"category\": \"other\", \"urgent\": false, \"reply\": \"Yes, choose gift wrapping at checkout.\"}"
+  }
+ ]
+}
